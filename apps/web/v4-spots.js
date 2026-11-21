@@ -7,6 +7,8 @@
   var TIDE = { low: 'Basse', mid: 'Mi-marée', high: 'Haute' };
   var FRANCE_ZONE_ORDER = ['Pays Basque', 'Landes', 'Gironde', 'Charentes', 'Vendée', 'Bretagne Sud', 'Bretagne Nord', 'Normandie / Manche', 'Nord', 'Méditerranée Ouest', 'Méditerranée Est', 'Corse', 'Réunion'];
   var PAGE = 30;
+  var PAYS = { Morocco: 'Maroc', Spain: 'Espagne', Portugal: 'Portugal', France: 'France' };
+  function paysFr(v) { return PAYS[v] || v; }
   function sb() { return A.client(); }
   function clean(t) { return String(t).replace(/\s+—\s+/g, ', '); }
 
@@ -25,7 +27,7 @@
       var spot = res[0].data; if (!spot) { box.querySelector('.hint').textContent = 'Spot introuvable.'; return; }
       var isFav = ((res[1] && res[1].favorites) || []).some(function (f) { return String(f.id) === String(id); });
       var mine = (res[2] || []).filter(function (s) { return String(s.spot_id) === String(id); }).slice(0, 5);
-      var loc = [spot.city, spot.region, spot.country].filter(Boolean).join(', ');
+      var loc = [spot.city, spot.region, paysFr(spot.country)].filter(Boolean).join(', ');
       var chars = [];
       if (spot.wave_type || spot.bottom_type) chars.push(['Type de vague', A.cap(String(spot.wave_type || spot.bottom_type).replace(/_/g, ' '))]);
       if (spot.difficulty && spot.difficulty.length) chars.push(['Niveau', spot.difficulty.map(function (d) { return DIFF[d] || d; }).join(' · ')]);
@@ -117,7 +119,7 @@
     var filter = {}, page = 0;
     root.innerHTML = '<div class="chips wrap" id="bCountries" style="margin-top:12px"></div><div class="chips scroll-x" id="bZones"></div><div class="chips scroll-x" id="bCities"></div><div id="bList"></div><div class="li act" id="bMore" style="display:none"><b>Voir plus</b></div>';
     function chips(el, values, onPick) {
-      el.innerHTML = values.map(function (v) { return '<button class="chip" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('');
+      el.innerHTML = values.map(function (v) { return '<button class="chip" data-v="' + esc(v) + '">' + esc(paysFr(v)) + '</button>'; }).join('');
       el.onclick = function (e) {
         var c = e.target.closest('.chip'); if (!c) return; e.stopPropagation();
         [].forEach.call(el.children, function (x) { x.classList.remove('on'); }); c.classList.add('on'); onPick(c.getAttribute('data-v'));
