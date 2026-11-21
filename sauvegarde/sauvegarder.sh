@@ -56,4 +56,20 @@ find "$DEST/_corbeille" -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec rm -rf 
 
 TAILLE=$(du -sh "$DEST" 2>/dev/null | cut -f1)
 echo "Sauvegarde du $JOUR $(date +%H:%M) : base=$RC0 projet=$RC1, taille totale $TAILLE" | tee -a "$LOG" >"$DEST/DERNIERE-SAUVEGARDE.txt"
-exit $(( RC0 + RC1 ))
+
+# ── 3. Copie sur Google Drive (Mon Drive/SURFAI SAUVEGARDE), ajoutée le 21/11/2026 ──
+# Seulement pour la destination par défaut, et seulement si le Drive est monté.
+RC2=0
+DRIVE="$HOME/Library/CloudStorage/GoogleDrive-rmn.braquet@gmail.com/Mon Drive"
+if [ "$DEST" = "$HOME/SURFAI SAUVEGARDE" ]; then
+  if [ -d "$DRIVE" ]; then
+    mkdir -p "$DRIVE/SURFAI SAUVEGARDE"
+    rsync -a --delete "$DEST/" "$DRIVE/SURFAI SAUVEGARDE/" >>"$LOG" 2>&1
+    RC2=$?
+  else
+    echo "Google Drive non monté : copie Drive non faite" >>"$LOG"; RC2=1
+  fi
+  echo "Sauvegarde du $JOUR $(date +%H:%M) : base=$RC0 projet=$RC1 drive=$RC2, taille totale $TAILLE" | tee -a "$LOG" >"$DEST/DERNIERE-SAUVEGARDE.txt"
+  [ $RC2 -eq 0 ] && cp "$DEST/DERNIERE-SAUVEGARDE.txt" "$DRIVE/SURFAI SAUVEGARDE/DERNIERE-SAUVEGARDE.txt" 2>/dev/null
+fi
+exit $(( RC0 + RC1 + RC2 ))
