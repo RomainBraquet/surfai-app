@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sauvegarde de SurfAI : export chiffré de la base et des fichiers stockés, puis copie miroir du projet.
-# Usage : ./sauvegarder.sh [DESTINATION]   (sans argument : ~/SURFAI SAUVEGARDE, synchronisé par Google Drive)
+# Usage : ./sauvegarder.sh [DESTINATION]   (sans argument : ~/SURFAI SAUVEGARDE, puis copie vers Google Drive, étape 3)
 # Copie miroir (rsync) : ce qui est supprimé ici est déplacé dans _corbeille/AAAA-MM-JJ, jamais perdu.
 
 set -u
@@ -57,19 +57,28 @@ find "$DEST/_corbeille" -mindepth 1 -maxdepth 1 -type d -mtime +30 -exec rm -rf 
 TAILLE=$(du -sh "$DEST" 2>/dev/null | cut -f1)
 echo "Sauvegarde du $JOUR $(date +%H:%M) : base=$RC0 projet=$RC1, taille totale $TAILLE" | tee -a "$LOG" >"$DEST/DERNIERE-SAUVEGARDE.txt"
 
-# ── 3. Copie sur Google Drive (Mon Drive/SURFAI SAUVEGARDE), ajoutée le 21/11/2026 ──
-# Seulement pour la destination par défaut, et seulement si le Drive est monté.
+# ── 3. Copie vers Google Drive ──
+# Depuis le 16/12/2026 : copie dans ~/EASY DRIVER SAUVEGARDE/SURFAI SAUVEGARDE, un dossier ordinaire du Mac que
+# l'application Google Drive envoie elle-même (rubrique « Ordinateurs » du Drive).
+# Ne pas réécrire directement dans ~/Library/CloudStorage (« Mon Drive ») : macOS interdit à une tâche launchd d'y
+# lister un dossier ou d'y remplacer un fichier (« Operation not permitted »). Du 21/11 au 15/12/2026, la copie
+# directe a rendu le code 23 chaque soir : fichiers neufs déposés, fichiers modifiés jamais mis à jour.
+# Seulement pour la destination par défaut.
 RC2=0
-DRIVE="$HOME/Library/CloudStorage/GoogleDrive-rmn.braquet@gmail.com/Mon Drive"
+MIROIR="$HOME/EASY DRIVER SAUVEGARDE"
 if [ "$DEST" = "$HOME/SURFAI SAUVEGARDE" ]; then
-  if [ -d "$DRIVE" ]; then
-    mkdir -p "$DRIVE/SURFAI SAUVEGARDE"
-    rsync -a --delete "$DEST/" "$DRIVE/SURFAI SAUVEGARDE/" >>"$LOG" 2>&1
+  if [ -d "$MIROIR" ]; then
+    mkdir -p "$MIROIR/SURFAI SAUVEGARDE"
+    rsync -a --delete "$DEST/" "$MIROIR/SURFAI SAUVEGARDE/" >>"$LOG" 2>&1
     RC2=$?
   else
-    echo "Google Drive non monté : copie Drive non faite" >>"$LOG"; RC2=1
+    echo "Dossier $MIROIR absent : copie Drive non faite" >>"$LOG"; RC2=1
   fi
   echo "Sauvegarde du $JOUR $(date +%H:%M) : base=$RC0 projet=$RC1 drive=$RC2, taille totale $TAILLE" | tee -a "$LOG" >"$DEST/DERNIERE-SAUVEGARDE.txt"
-  [ $RC2 -eq 0 ] && cp "$DEST/DERNIERE-SAUVEGARDE.txt" "$DRIVE/SURFAI SAUVEGARDE/DERNIERE-SAUVEGARDE.txt" 2>/dev/null
+  # Le résultat et le journal du jour sont écrits après la copie : on les recopie pour que le Drive ait la version finale.
+  if [ $RC2 -eq 0 ]; then
+    cp -p "$DEST/DERNIERE-SAUVEGARDE.txt" "$MIROIR/SURFAI SAUVEGARDE/DERNIERE-SAUVEGARDE.txt" 2>/dev/null
+    cp -p "$LOG" "$MIROIR/SURFAI SAUVEGARDE/_journal/$JOUR.log" 2>/dev/null
+  fi
 fi
 exit $(( RC0 + RC1 + RC2 ))
