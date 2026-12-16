@@ -6,7 +6,7 @@ Dossier de destination sur le Mac : `~/SURFAI SAUVEGARDE`.
 
 Copie sur Google Drive (depuis le 16/12/2026) : le script recopie ce dossier dans `~/EASY DRIVER SAUVEGARDE/SURFAI SAUVEGARDE`, que l'application Google Drive envoie elle-même. Sur le Drive, la sauvegarde SurfAI se trouve donc dans « Ordinateurs », à l'intérieur du dossier « EASY DRIVER SAUVEGARDE », sous-dossier « SURFAI SAUVEGARDE ». `DERNIERE-SAUVEGARDE.txt` doit afficher `base=0 projet=0 drive=0`.
 
-L'ancien dossier « Mon Drive/SURFAI SAUVEGARDE » (21/11 au 15/12/2026) n'est plus alimenté : ses exports de la base sont bons, sa copie du projet est restée à l'état du 21/11.
+L'ancien dossier « Mon Drive/SURFAI SAUVEGARDE » (21/11 au 15/12/2026) a été supprimé le 16/12/2026 : il ne faut plus chercher la sauvegarde dans « Mon Drive ».
 
 | Dossier | Contenu |
 |---|---|
