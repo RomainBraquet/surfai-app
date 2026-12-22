@@ -629,17 +629,18 @@
   }
 
   // ───────── menu ─────────
-  function go(me) {
-    var nb = document.querySelectorAll('.nav button');
-    $('me').classList.toggle('show', me); nb[0].classList.toggle('cur', !me); nb[2].classList.toggle('cur', me);
+  function go(tab) {
+    var me = tab === 'me', eau = tab === 'eau';
+    $('me').classList.toggle('show', me);
+    $('navSemaine').classList.toggle('cur', !me && !eau); $('navEau').classList.toggle('cur', eau); $('navProfil').classList.toggle('cur', me);
+    if (A.eau) { if (eau) A.eau.show(); else A.eau.hide(); }
     if (me) { $('me').scrollTop = 0; renderMe(); }
-
   }
   A.renderMe = renderMe; A.wireChips = wireChips; A.chosen = chosen; A.stars = stars; A.api = api; A.resetFavorites = function () { cache.favorites = null; };
   A.onReady = function () {
-    var nb = document.querySelectorAll('.nav button');
-    nb[0].addEventListener('click', function () { go(false); });
-    nb[1].addEventListener('click', function () { openAdd(); });
-    nb[2].addEventListener('click', function () { go(true); });
+    $('navSemaine').addEventListener('click', function () { go('semaine'); });
+    $('navEau').addEventListener('click', function () { go('eau'); });
+    $('navAdd').addEventListener('click', function () { openAdd(); });
+    $('navProfil').addEventListener('click', function () { go('me'); });
   };
 })();

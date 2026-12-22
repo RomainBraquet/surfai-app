@@ -1,17 +1,18 @@
 {
+  "id": "/",
   "name": "SurfAI",
   "short_name": "SurfAI",
-  "description": "Ton assistant surf intelligent",
+  "description": "L'appli de surf qui progresse avec vous",
+  "lang": "fr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F6F6F4",
+  "background_color": "#0E1B3A",
   "theme_color": "#F6F6F4",
   "orientation": "portrait",
   "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏄‍♂️</text></svg>",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
