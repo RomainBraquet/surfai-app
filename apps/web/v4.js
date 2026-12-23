@@ -462,9 +462,13 @@
           .then(function (j) { var f = (j.favorites || []).filter(function (x) { return x.lat != null; })[0]; return f ? { lat: Number(f.lat), lng: Number(f.lng) } : null; })
           .catch(function () { return null; });
       }).then(function (pos) {
-        var url = BACKEND + '/api/v1/predictions/best-windows?userId=' + encodeURIComponent(userId) + '&days=' + DAYS +
-          (pos ? '&lat=' + pos.lat.toFixed(3) + '&lng=' + pos.lng.toFixed(3) : '');
-        return fetch(url).then(function (r) { return r.json(); });
+        var url = BACKEND + '/api/v1/predictions/best-windows?userId=' + encodeURIComponent(userId) + '&days=' + DAYS;
+        function lire(u) { return fetch(u).then(function (r) { return r.json(); }); }
+        if (!pos) return lire(url);
+        // Loin de la mer (Paris, Sologne…), aucun spot n'est à portée : on montre alors les spots du surfeur.
+        return lire(url + '&lat=' + pos.lat.toFixed(3) + '&lng=' + pos.lng.toFixed(3)).then(function (j) {
+          return j && j.success && !(j.results || []).length ? lire(url) : j;
+        });
       }).then(show).catch(function () {
         $('stackWrap').innerHTML = stateCard('Connexion impossible', 'Le serveur de prévisions ne répond pas. Réessaie dans un instant.');
       });
