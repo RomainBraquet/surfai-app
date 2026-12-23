@@ -13,7 +13,8 @@
   function clean(t) { return String(t).replace(/\s+—\s+/g, ', '); }
 
   // ───────── fiche d'un spot ─────────
-  A.openSpot = function (id) {
+  // voyage : prévisions sans Stormglass, pour garder le quota du jour aux spots habituels
+  A.openSpot = function (id, voyage) {
     var box = $('spot');
     box.innerHTML = '<button class="close" id="spClose" aria-label="Fermer">' + CLOSE + '</button><p class="hint">Chargement...</p>';
     $('spClose').addEventListener('click', function () { box.classList.remove('show'); });
@@ -58,7 +59,7 @@
         });
       });
       // mêmes prévisions que l'accueil : même nombre de jours, pour ne pas payer un appel de plus sur la même zone
-      A.api('/predictions/spot/' + encodeURIComponent(id) + '?userId=' + encodeURIComponent(state.userId) + '&days=' + A.DAYS).then(function (j) {
+      A.api('/predictions/spot/' + encodeURIComponent(id) + '?userId=' + encodeURIComponent(state.userId) + '&days=' + A.DAYS + (voyage ? '&leger=1' : '')).then(function (j) {
         var fore = $('spFore'); if (!fore) return;
         if (!j.success || !(j.windows || []).length) {
           fore.innerHTML = '<p class="hint">' + (/quota/i.test(j.error || '') ? 'Le quota de prévisions du jour est atteint. Elles reviennent demain.' : 'Aucun créneau favorable sur 5 jours.') + '</p>'; return;

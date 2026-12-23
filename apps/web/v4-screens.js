@@ -634,6 +634,7 @@
     $('me').classList.toggle('show', me);
     $('navSemaine').classList.toggle('cur', !me && !eau); $('navEau').classList.toggle('cur', eau); $('navProfil').classList.toggle('cur', me);
     if (A.eau) { if (eau) A.eau.show(); else A.eau.hide(); }
+    if (A.voyage && !me && !eau) A.voyage.show();
     if (me) { $('me').scrollTop = 0; renderMe(); }
   }
   A.renderMe = renderMe; A.wireChips = wireChips; A.chosen = chosen; A.stars = stars; A.api = api; A.resetFavorites = function () { cache.favorites = null; };

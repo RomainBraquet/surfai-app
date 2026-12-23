@@ -184,7 +184,7 @@
       var tile = function (icon, val, lbl) { return '<div><b>' + (val == null ? '–' : esc(val)) + '</b><i>' + icon + lbl + '</i></div>'; };
       html += '<div class="loc">' + (best.h.hour === hour ? 'Maintenant' : 'À ' + best.h.hour + 'h') + ' · ' + esc(best.r.spot.name) + '</div><div class="grid5">' +
         tile(ICON.air, c.airTemp != null ? Math.round(c.airTemp) + '°' : null, 'air') +
-        tile(ICON.wind, c.windSpeed != null ? Math.round(c.windSpeed) + (c.windDirection != null ? ' ' + cardinal(c.windDirection) : '') : null, 'vent') +
+        tile(ICON.wind, c.windSpeed != null ? Math.round(c.windSpeed) + (c.windDirection != null ? ' ' + ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][CARD.indexOf(cardinal(c.windDirection))] : '') : null, 'vent') +
         tile(ICON.wave, c.waveHeight != null ? fr(c.waveHeight) + ' m' : null, 'vagues') +
         tile(ICON.water, c.waterTemp != null ? Math.round(c.waterTemp) + '°' : null, 'eau') +
         tile(ICON.tide, c.tidePhase && c.tidePhase !== 'unknown' ? { rising: 'Monte', falling: 'Descend', high: 'Haute', low: 'Basse' }[c.tidePhase] : null, 'marée') +
@@ -233,11 +233,12 @@
   function bestWindowOn(result, iso) {
     return (result.windows || []).filter(function (w) { return w.date === iso; }).sort(function (a, b) { return b.score - a.score; })[0] || null;
   }
-  function openDetail(day, result) {
+  // liste : les spots proposés dans « Les autres spots » (ceux du séjour en mode voyage)
+  function openDetail(day, result, liste) {
     var sheet = $('sheet'), iso = day.iso, hs = hoursOf(result, iso), w = bestWindowOn(result, iso);
     var v = w ? verdict(w.score) : { cls: 'none', label: 'Rien à surfer' };
     sheet.className = 'sheet v-' + v.cls;
-    var others = state.results.map(function (r) { return { r: r, w: bestWindowOn(r, iso) }; })
+    var others = (liste || state.results).map(function (r) { return { r: r, w: bestWindowOn(r, iso) }; })
       .sort(function (a, b) { return (b.w ? b.w.score : 0) - (a.w ? a.w.score : 0); });
     sheet.innerHTML =
       '<button class="close" id="close" aria-label="Fermer">' + ICON.down + '</button>' +
@@ -276,7 +277,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { label.textContent = 'Copié !'; setTimeout(function () { label.textContent = 'Envoyer à un pote'; }, 1500); });
     });
     sheet.querySelectorAll('[data-o]').forEach(function (row) {
-      row.addEventListener('click', function () { var o = others[parseInt(row.getAttribute('data-o'), 10)]; if (o.r !== result) openDetail(day, o.r); });
+      row.addEventListener('click', function () { var o = others[parseInt(row.getAttribute('data-o'), 10)]; if (o.r !== result) openDetail(day, o.r, liste); });
     });
     if (hs.length) buildHours(hs, w);
     renderPast(result.spot);
@@ -538,6 +539,6 @@
 
   window.SurfV4 = { ic: ic, stars: stars, state: state, $: $, esc: esc, fr: fr, cap: cap, BACKEND: BACKEND, LOCAL: LOCAL, DEMO: DEMO,
     SUPABASE_URL: SUPABASE_URL, SUPABASE_KEY: SUPABASE_KEY, ICON: ICON, localISO: localISO, dateOf: dateOf,
-    windWord: windWord, client: client, verdict: verdict, slotText: slotText, tideWord: tideWord, cardinal: cardinal, DAYS: DAYS, shortDate: shortDate, dayLabel: function (iso) { var t = localISO(new Date()); return iso === t ? "Aujourd'hui" : cap(dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long' })) + ' ' + shortDate(iso); }, reload: loadPredictions, loadSessions: loadSessions };
+    windWord: windWord, client: client, verdict: verdict, slotText: slotText, tideWord: tideWord, cardinal: cardinal, DAYS: DAYS, shortDate: shortDate, dayLabel: function (iso) { var t = localISO(new Date()); return iso === t ? "Aujourd'hui" : cap(dateOf(iso).toLocaleDateString('fr-FR', { weekday: 'long' })) + ' ' + shortDate(iso); }, reload: loadPredictions, loadSessions: loadSessions, openDetail: openDetail, hoursOf: hoursOf, bestWindowOn: bestWindowOn };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

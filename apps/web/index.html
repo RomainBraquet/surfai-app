@@ -409,6 +409,36 @@
   #eauSheet.v-vide .hb{background:rgba(255,255,255,.18)} #eauSheet.v-vide .hb.best{background:rgba(255,255,255,.4)} #eauSheet.v-vide .hc.sel .hb{background:var(--top)}
   #eauSheet.v-vide .score,#eauSheet.v-vide .headline .v{color:var(--top)}
   #eauSheet.v-vide .cam{background:var(--top);color:var(--ink)}
+  /* ── mode Travel : tout est rangé sous #vTravel ── */
+  #modeSeg{margin:0 26px 20px} #modeSeg span{cursor:pointer}
+  #modeSeg span.on{background:var(--ink);color:#fff}
+  #vTravel h1{font-size:40px;font-weight:500;letter-spacing:-.04em;line-height:1.05;margin:6px 0 0}
+  #vTravel .meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;color:var(--soft);margin-top:10px}
+  #vTravel .meta b{background:var(--ink);color:#fff;font-weight:500;font-size:13.5px;border-radius:999px;padding:4px 12px}
+  #vTravel .bilan{font-size:19px;font-weight:500;line-height:1.3;letter-spacing:-.015em;margin-top:16px}
+  #vTravel .form{margin:0 10px;background:var(--ink);color:#fff;border-radius:34px;padding:24px 20px}
+  #vTravel .q{font-size:19px;font-weight:500;letter-spacing:-.015em;margin-top:24px} #vTravel .q:first-child{margin-top:0}
+  #vTravel .form .word,#vTravel .form .box{background:rgba(255,255,255,.1);color:#fff}
+  #vTravel .form .box{display:block;min-width:0} #vTravel .form .box input{min-width:0;font-size:15px}
+  #vTravel .form .word::placeholder{color:rgba(255,255,255,.45)}
+  #vTravel .form .box span,#vTravel .form .li span{color:rgba(255,255,255,.62)}
+  #vTravel .form .li{border-top-color:rgba(255,255,255,.14);cursor:pointer}
+  #vTravel .form .save{background:var(--top);color:var(--ink)}
+  #vTravel .form .err{color:var(--mid);font-size:14px;margin-top:12px;min-height:18px}
+  #vTravel .lien{display:block;width:100%;border:0;background:none;color:var(--soft);font:inherit;font-size:15px;padding:14px;cursor:pointer}
+  #vTravel .form .lien{color:rgba(255,255,255,.62);padding-bottom:0}
+  #vTravel .jours{margin:0 10px}
+  #vTravel .jour{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:22px;padding:14px 18px;margin-top:6px;cursor:pointer}
+  #vTravel .jour b{display:block;font-size:18px;font-weight:500;letter-spacing:-.02em} #vTravel .jour span{font-size:14px}
+  #vTravel .jour .n{font-size:24px;font-weight:500;letter-spacing:-.03em}
+  #vTravel .jour.top{background:var(--top)} #vTravel .jour.good{background:var(--good)} #vTravel .jour.mid{background:var(--mid)}
+  #vTravel .jour.none{background:var(--none);color:var(--soft);cursor:default} #vTravel .jour.tot{background:none;box-shadow:inset 0 0 0 1.5px rgba(14,27,58,.14);cursor:default}
+  #vTravel h3{font-size:22px;font-weight:500;letter-spacing:-.025em;margin:30px 26px 10px}
+  #vTravel .liste{margin:0 10px;background:#fff;border-radius:26px;padding:6px 18px}
+  #vTravel .liste .li{cursor:pointer;color:inherit;text-decoration:none}
+  #vTravel .liste .li>.ic{font-size:20px;color:var(--ink)} #vTravel .liste .li .r{font-size:14px;color:var(--soft)}
+  #vTravel .liste p{font-size:15px;line-height:1.4;color:var(--soft);padding:12px 0}
+  #vTravel .chips{margin:0 10px 10px}
   @media (max-width:500px){
     body{padding:0;background:var(--page)}
     .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}
@@ -420,6 +450,9 @@
 <body>
 <div class="phone">
   <div class="scroll">
+    <div class="seg" id="modeSeg"><span class="on">Local</span><span>Travel</span></div>
+    <div id="vTravel" hidden></div>
+    <div id="vLocal">
     <div class="head">
       <div class="where" id="where"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="whereTxt">Tes spots</span></div>
       <div class="last" id="lastSession"></div>
@@ -427,6 +460,7 @@
     </div>
     <div class="seg" id="homeSort" style="margin:0 26px 16px;display:none"><span class="on">Par jour</span><span>Par score</span></div>
     <div id="stackWrap"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    </div>
   </div>
 
   <section class="me" id="me"></section>
@@ -440,7 +474,7 @@
   <section class="add" id="onb"></section>
 
   <nav class="nav n4">
-    <button class="cur" id="navSemaine"><svg viewBox="0 0 24 24"><path d="M3 9c3 0 3 2 6 2s3-2 6-2 3 2 6 2M3 15c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/></svg>Semaine</button>
+    <button class="cur" id="navSemaine"><svg viewBox="0 0 24 24"><path d="M3 9c3 0 3 2 6 2s3-2 6-2 3 2 6 2M3 15c3 0 3 2 6 2s3-2 6-2 3 2 6 2"/></svg><span id="navSemaineTxt">Semaine</span></button>
     <button id="navEau"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><path d="M7.500 14c.800-2.700 2.500-4 4.500-4s3.700 1.300 4.500 4M2 19c2.500 0 2.500-2 5-2s2.500 2 5 2 2.500-2 5-2 2.500 2 5 2"/></svg>À l'eau</button>
     <button class="plus" id="navAdd" aria-label="Ajouter une session"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button id="navProfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Profil</button>
@@ -453,6 +487,7 @@
 <script src="v4-screens.js"></script>
 <script src="v4-spots.js"></script>
 <script src="v4-affluence.js"></script>
+<script src="v4-voyage.js"></script>
 <script src="v4-auth.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </body>

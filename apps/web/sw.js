@@ -1,6 +1,6 @@
 // SurfAI : l'app s'ouvre même sans réseau. Le réseau passe toujours en premier, la copie gardée ne sert qu'en secours.
-const CACHE = 'surfai-v2';
-const COQUE = ['./', 'index.html', 'v4.js', 'share-cards.js', 'v4-screens.js', 'v4-spots.js', 'v4-affluence.js', 'v4-auth.js', 'manifest.json', 'icons/icon-192.png'];
+const CACHE = 'surfai-v3';
+const COQUE = ['./', 'index.html', 'v4.js', 'share-cards.js', 'v4-screens.js', 'v4-spots.js', 'v4-affluence.js', 'v4-voyage.js', 'v4-auth.js', 'manifest.json', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(COQUE)).catch(() => {}).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
