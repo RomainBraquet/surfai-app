@@ -38,14 +38,25 @@
 
   // ───────── inscription et connexion ─────────
   function oauth(provider) { sb().auth.signInWithOAuth({ provider: provider, options: { redirectTo: window.location.origin } }); }
+  // Apple et Google n'apparaissent que s'ils sont activés dans Supabase : sinon le bouton mène à une erreur 400.
+  function montrerFournisseurs() {
+    var c = sb(); if (!c || !c.supabaseUrl) return;
+    fetch(c.supabaseUrl + '/auth/v1/settings', { headers: { apikey: c.supabaseKey } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var ext = (d && d.external) || {}, un = false;
+        [['apple', 'auApple'], ['google', 'auGoogle']].forEach(function (f) { if (ext[f[0]] === true && $(f[1])) { $(f[1]).hidden = false; un = true; } });
+        if (un && $('auOu')) $('auOu').hidden = false;
+      }).catch(function () {});
+  }
   function authScreen(mode) {
     var up = mode === 'signup';
     var box = open(
       '<h2 style="margin-top:46px">' + (up ? 'Rejoins <em>SurfAI</em>' : 'Content de te revoir') + '</h2>' +
       '<p class="hint">' + (up ? 'Crée ton compte en 10 secondes.' : 'Connecte-toi pour retrouver tes sessions.') + '</p>' +
-      '<button class="save alt" id="auApple">Continuer avec Apple</button>' +
-      '<button class="save alt" id="auGoogle" style="margin-top:8px">Continuer avec Google</button>' +
-      '<div class="or">ou par email</div>' +
+      '<button class="save alt" id="auApple" hidden>Continuer avec Apple</button>' +
+      '<button class="save alt" id="auGoogle" style="margin-top:8px" hidden>Continuer avec Google</button>' +
+      '<div class="or" id="auOu" hidden>ou par email</div>' +
       '<input class="word" type="email" id="auEmail" placeholder="ton@email.com" autocomplete="email">' +
       '<input class="word" type="password" id="auPw" placeholder="' + (up ? 'Mot de passe (6 car. min)' : 'Mot de passe') + '" autocomplete="' + (up ? 'new-password' : 'current-password') + '">' +
       '<div class="msg" id="auMsg"></div>' +
@@ -53,6 +64,7 @@
       '<button class="skip" id="auSwitch">' + (up ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? S\'inscrire') + '</button>' +
       (up ? '<p class="terms">En continuant, tu acceptes les conditions d\'utilisation et la politique de confidentialité de SurfAI.</p>' : ''));
     box.ontouchstart = box.ontouchend = null;
+    montrerFournisseurs();
     $('auApple').addEventListener('click', function () { oauth('apple'); });
     $('auGoogle').addEventListener('click', function () { oauth('google'); });
     $('auSwitch').addEventListener('click', function () { authScreen(up ? 'login' : 'signup'); });
